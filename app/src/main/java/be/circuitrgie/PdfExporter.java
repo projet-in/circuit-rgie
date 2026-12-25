@@ -9,11 +9,26 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Export PDF A4 via android.graphics.pdf.PdfDocument (aucun serveur). */
+/**
+ * Export PDF A4 via android.graphics.pdf.PdfDocument (aucun serveur).
+ * Le rapport exporté est celui de l'écran : pièces avec pose (cloison,
+ * plafond, saignée/apparent/goulotte/tube, distance tableau, hauteurs),
+ * mètres de câble automatiques et type de câble choisi par circuit et au
+ * total, liste matériel avec blochets par type/orientation et plaques de
+ * finition (nombre et orientation).
+ */
 public final class PdfExporter {
     private PdfExporter() {}
 
+    /** Terminologie : « prise(s) » partout, jamais « socle(s) ». */
+    static String normalizeTerms(String report) {
+        if (report == null) return "";
+        return report.replace("Socles", "Prises").replace("socles", "prises")
+                     .replace("Socle", "Prise").replace("socle", "prise");
+    }
+
     public static File export(Context ctx, String report) throws IOException {
+        report = normalizeTerms(report);
         PdfDocument doc = new PdfDocument();
         int pageW = 595, pageH = 842, margin = 42; // A4 en points
         Paint title = new Paint(Paint.ANTI_ALIAS_FLAG);

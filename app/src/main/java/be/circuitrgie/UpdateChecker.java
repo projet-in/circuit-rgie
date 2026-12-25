@@ -9,13 +9,18 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Mise à jour via GitHub Releases (dépôt discret à publier par le parent).
- * Aucun serveur propre, aucun compte : simple lecture de releases/latest.
- * Dépôt proposé : projet-in/circuit-rgie — changer REPO ici si autre nom.
+ * Mise à jour via GitHub Releases (dépôt projet-in/circuit-rgie, v1.0.0
+ * publiée). Aucun serveur propre, aucun compte : simple lecture de
+ * releases/latest (les brouillons et pré-versions sont exclus par l'API).
+ * C'est aussi le seul canal d'évolution des règles RGIE codées : une
+ * nouvelle règle = nouvelle version de l'app relue par un humain,
+ * jamais d'auto-modification des règles (voir RgieSource).
+ * VERSION doit rester alignée avec VERSION_NAME/VERSION_CODE de
+ * scripts/build-apk.sh à chaque publication.
  */
 public final class UpdateChecker {
     public static final String REPO = "projet-in/circuit-rgie";
-    public static final String VERSION = "1.0.0";
+    public static final String VERSION = "1.1.0";
     private UpdateChecker() {}
 
     public static final class Update {
@@ -40,14 +45,20 @@ public final class UpdateChecker {
             String line;
             while ((line = br.readLine()) != null) sb.append(line);
         }
-        String json = sb.toString();
+        return parseRelease(sb.toString());
+    }
+
+    /** Analyse pure (testable) de la réponse JSON releases/latest. */
+    static Update parseRelease(String json) { return parseRelease(json, VERSION); }
+
+    static Update parseRelease(String json, String currentVersion) {
         Update u = new Update();
         Matcher tag = Pattern.compile("\"tag_name\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
         u.tag = tag.find() ? tag.group(1) : "";
         Matcher apk = Pattern.compile(
             "\"browser_download_url\"\\s*:\\s*\"([^\"]+\\.apk)\"").matcher(json);
         u.apkUrl = apk.find() ? apk.group(1) : null;
-        u.newer = compareVersions(u.tag.replaceFirst("^v", ""), VERSION) > 0;
+        u.newer = compareVersions(u.tag.replaceFirst("^v", ""), currentVersion) > 0;
         return u;
     }
 
