@@ -2,10 +2,12 @@
 
 Estimation simplifiée des circuits électriques domestiques belges, pièce par
 pièce, pour électricien. 100 % local : aucun serveur propre, aucun compte,
-aucune pub, aucune donnée envoyée. Internet uniquement si on appuie sur
-« Mise à jour » (lecture GitHub Releases).
+aucune pub, aucune donnée envoyée. Internet uniquement pour « Mise à jour » (GitHub Releases) et la lecture
+de la page officielle RGIE du SPF Économie (bouton « RGIE officiel » +
+contrôle automatique silencieux au lancement, max 1×/24 h).
 
-- Package : `be.circuitrgie` — version 1.0.0 (code 1), Android 8+ (minSdk 26)
+- Package : `be.circuitrgie` — version 1.1.0 (code 2, non publiée ;
+  dernière publiée : v1.0.0), Android 8+ (minSdk 26)
 - APK signé : `build/manual/circuit-rgie.apk` (clé propre à l'app dans
   `signing/`, gitignorée, jamais publiée — la sauvegarder : les mises à jour
   doivent garder la même signature)
@@ -14,15 +16,25 @@ aucune pub, aucune donnée envoyée. Internet uniquement si on appuie sur
 
 ## Saisie (par pièce)
 
-Nom, socles de prise (un double/multiple = 1 point), points lumineux,
+Nom, prises (une double/multiple = 1 point), points lumineux,
 interrupteurs, pièce humide/extérieur (30 mA, aussi détecté au nom :
-bain/douche/terrasse/jardin/buanderie…), longueur câble totale estimée
-dans la pièce (m), appareils dédiés (type + puissance W).
-Saisie conservée sur l'appareil (SharedPreferences).
+bain/douche/terrasse/jardin/buanderie…), appareils dédiés (type +
+puissance W), et pose par pièce : cloison (placo/brique/béton), plafond
+(faux plafond/dalle/apparent), saignée/apparent/goulotte/tube, distance
+au tableau (m), hauteurs plafond/prises/interrupteurs (m), dimensions
+optionnelles de la pièce. Réserves câble modifiables en haut d'écran
+(par prise, par interrupteur, au tableau, réserve d'achat %). Groupes
+de blochets séparés prises/interrupteurs : nombre de blochets simples,
+doubles/triples/quadruples horizontaux ou verticaux (vide = 1 simple
+par prise/interrupteur). Mètres de câble automatiques par circuit et au
+total, type de câble choisi selon la pose (XVB en saignée, XGB en
+apparent/goulotte/tube) ; longueur câble manuelle par pièce possible,
+prioritaire sur l'auto. Saisie conservée sur l'appareil
+(SharedPreferences, ancienne saisie sans pose/blochets toujours lue).
 
 ## Règles simplifiées codées (v1)
 
-- Prises : max 8 socles/circuit, XVB 3G2,5, disjoncteur 20 A.
+- Prises : max 8 prises/circuit, 3G2,5, disjoncteur 20 A.
 - Éclairage : XVB 3G1,5, 16 A ; au moins 2 circuits portant de l'éclairage
   si plus de 2 locaux (scission automatique si un seul circuit).
 - Mixte prises+éclairage (option, défaut oui) : les points lumineux comptent
@@ -38,11 +50,18 @@ Saisie conservée sur l'appareil (SharedPreferences).
   (neuf / grosse modification) décochée par défaut, à cocher si applicable.
 - Regroupement : les points sont mis en circuits dans l'ordre des pièces,
   sans mélanger pièces humides (30 mA) et sèches (300 mA).
-- Câble : longueur de pièce répartie au prorata des points (dédié = poids 2) ;
-  si non renseignée, forfait 15 m/circuit estimé + alerte.
-- Matériel agrégé : câble par section +10 % de réserve arrondi à 5 m,
-  disjoncteurs par calibre, différentiels, socles, interrupteurs, points
-  lumineux, boîtes d'encastrement (socles+interrupteurs), boîtes de
+- Câble : mètres automatiques par segment circuit × pièce (départ
+  tableau/liaisons + distribution + descentes selon hauteurs + réserves,
+  détours cloison/plafond/pose), type XVB (saignée) ou XGB
+  (apparent/goulotte/tube), affichés par circuit et au total ; longueur
+  manuelle de pièce prioritaire si renseignée, répartie au prorata des
+  points (dédié = poids 2).
+- Matériel agrégé : câble par type+section + réserve d'achat (défaut
+  +10 %) arrondi à 5 m, total à acheter, disjoncteurs par calibre,
+  différentiels, prises, interrupteurs, points lumineux, blochets par
+  type/orientation (simple, double/triple/quadruple horizontal/vertical,
+  détail prises/interrupteurs), plaques de finition en nombre et
+  orientation (1 par blochet, même taille/orientation), boîtes de
   dérivation estimées (1/pièce desservie), modules tableau estimés
   (disjoncteur/différentiel = 2 modules) et taille de coffret conseillée
   avec ±30 % de réserve.
@@ -68,20 +87,53 @@ règle simplifiée demandée (30 mA humide/machines) et propose l'option
 « 30 mA partout » pour le cas neuf — à valider par David selon son usage
 (rénovation existante vs neuf).
 
-## Mise à jour (à publier)
+## Mise à jour de l'app
 
-Dépôt discret proposé : **`projet-in/circuit-rgie`** (constante `REPO` dans
-`UpdateChecker.java` — changer là si autre nom). L'app lit
+Dépôt : **`projet-in/circuit-rgie`** (constante `REPO` dans
+`UpdateChecker.java`), v1.0.0 publiée. L'app lit
 `GET /repos/projet-in/circuit-rgie/releases/latest`, compare `tag_name`
-(ex. `v1.0.0`) à sa version et propose le téléchargement de l'asset `.apk`.
-Publication : créer le dépôt, pousser les sources (sans `signing/` ni
-`build/`), créer une Release `v1.0.0` avec `circuit-rgie.apk` en asset.
-Tant que ce n'est pas publié, le bouton affiche « Mise à jour indisponible ».
+(ex. `v1.0.0`) à sa version et propose le téléchargement de l'asset
+`.apk` (message explicite si la release plus récente n'a pas d'APK).
+`VERSION` dans `UpdateChecker.java` doit rester alignée avec
+`VERSION_NAME`/`VERSION_CODE` de `scripts/build-apk.sh`.
+
+## Source officielle RGIE en ligne (SPF Économie) — mécanisme honnête
+
+- Source officielle unique : page SPF Économie « Règlement général sur
+  les installations électriques (RGIE) - Livres 1, 2 et 3 »
+  https://economie.fgov.be/fr/publications/reglement-general-sur-les
+  (les liens PDF y sont de la forme `/fr/file/<id>/download?token=…`,
+  jeton instable : jamais codés en dur, extraits de la page si lisible).
+- Référence versionnée affichée dans l'app (`RgieSource.java`) : Livre 1
+  **version 07 du 15/09/2026** (AR du 13/08/2026, applicable dès le
+  01/11/2026 : fin du scellage du différentiel général). Version 06 :
+  AR du 06/10/2025, applicable 01/04/2026 (courant continu/batteries/PV,
+  terminologie). D'après les résumés officiels, ni la v06 ni la v07 ne
+  modifient les règles simplifiées codées — ce n'est pas une relecture
+  article par article du Livre 1 complet.
+- Lecture automatique : au lancement (max 1×/24 h, silencieux sauf
+  changement) et via le bouton « RGIE officiel ». Détection de
+  changement : requête conditionnelle ETag/Last-Modified (304 =
+  inchangé), sinon empreinte SHA-256 du texte visible normalisé
+  (scripts/styles/balises et jetons volatils retirés) comparée à la
+  référence stockée sur l'appareil ; extraction du dernier « arrêté
+  royal du … » mentionné et des liens PDF officiels.
+- Si la page a changé : alerte explicite. **Les règles codées ne sont
+  jamais modifiées automatiquement** — une nouvelle règle RGIE =
+  relecture humaine + mise à jour de l'app via GitHub Releases.
+  L'empreinte de référence n'avance que si l'utilisateur marque
+  « vu » (sinon l'alerte revient, un 304 ne la masque pas).
+- Limite réelle constatée le 25/12/2026 : economie.fgov.be répond par
+  une protection anti-robot (« Please enable JavaScript… What code is
+  in the image? ») à la lecture automatisée. Dans ce cas (ou hors
+  ligne, ou page inattendue) l'app affiche « non vérifiable » — jamais
+  « à jour » — et propose d'ouvrir la page officielle dans le
+  navigateur pour contrôler à l'œil. Aucun contournement anti-robot.
 
 ## Build / tests
 
 ```bash
-bash scripts/run-tests.sh   # 29 tests JVM du moteur de calcul
+bash scripts/run-tests.sh   # tests JVM moteur + source RGIE/UpdateChecker
 bash scripts/build-apk.sh   # tests + APK signé build/manual/circuit-rgie.apk
 ```
 
@@ -93,8 +145,12 @@ effectué à ce stade.
 ## Sources consultées (2026-12-25)
 
 - Règles simplifiées : cahier des charges de David (voir ci-dessus).
-- Recoupement 30 mA / 8 socles / calibres (sources secondaires, à confirmer
-  dans le texte officiel du RGIE Livre 1, SPF Économie) :
+- Source officielle RGIE : SPF Économie,
+  https://economie.fgov.be/fr/publications/reglement-general-sur-les
+  (Livre 1 version 07 du 15/09/2026 ; page protégée anti-robot à la
+  lecture automatisée le 25/12/2026, version/date relevées via l'index
+  de recherche du PDF officiel et le résumé officiel de la page).
+- Recoupement 30 mA / 8 prises / calibres (sources secondaires) :
   - https://calculpro.be/outils/electricite/dimensionnement-tableau-electrique
   - https://calculpro.be/outils/electricite/section-cable
   - https://amperio.be/blog/differentiels-300-30-ma
