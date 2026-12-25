@@ -1,0 +1,5 @@
+build/
+signing/
+*.keystore
+*.jks
+local.properties
